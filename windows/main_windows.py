@@ -29,22 +29,37 @@ def tap(key):
     keyboard.release(key)
 
 def load_logo():
-    """Crops the white margin and rounds the corners."""
-    img = QImage(str(LOGO))
-    points = [(x, y) for y in range(0, img.height(), 3) for x in range(0, img.width(), 3)
-              if img.pixelColor(x, y).alpha() > 200 and img.pixelColor(x, y).lightness() < 200]
-    if not points:
-        return QIcon(str(LOGO))
-    xs, ys = zip(*points)
-    tile = img.copy(min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+    """Loads MacroPad.png and crops its margin. Draws the logo if the file is missing."""
+    here = Path(__file__).resolve().parent
+    img = QImage()
+    for path in (here / "MacroPad.png", here.parent / "MacroPad.png", LOGO):
+        if img.load(str(path)):
+            break
+
     out = QImage(256, 256, QImage.Format_ARGB32)
     out.fill(Qt.transparent)
-    path = QPainterPath()
-    path.addRoundedRect(0, 0, 256, 256, 48, 48)
     p = QPainter(out)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setClipPath(path)
-    p.drawImage(0, 0, tile.scaled(256, 256, Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
+    clip = QPainterPath()
+    clip.addRoundedRect(0, 0, 256, 256, 48, 48)
+    p.setClipPath(clip)
+
+    points = [(x, y) for y in range(0, img.height(), 3) for x in range(0, img.width(), 3)
+              if img.pixelColor(x, y).alpha() > 200 and img.pixelColor(x, y).lightness() < 200]
+    if points:
+        xs, ys = zip(*points)
+        tile = img.copy(min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+        p.drawImage(0, 0, tile.scaled(256, 256, Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
+    else:
+        print(f"Logo not found, using a drawn one. Put MacroPad.png in: {here.parent}")
+        p.fillRect(0, 0, 256, 256, QColor("#171B21"))
+        p.setPen(Qt.NoPen)
+        for x, y, color in ((36, 36, "#38BDF8"), (140, 36, "#2A323D"), (36, 140, "#2A323D")):
+            p.setBrush(QColor(color))
+            p.drawRoundedRect(x, y, 80, 80, 14, 14)
+        p.setBrush(QColor("#2A323D"))
+        p.drawEllipse(140, 140, 80, 80)
+        p.fillRect(176, 148, 8, 24, QColor("#38BDF8"))
     p.end()
     return QIcon(QPixmap.fromImage(out))
 
