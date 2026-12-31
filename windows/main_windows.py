@@ -6,7 +6,7 @@ import serial
 from serial.tools import list_ports
 from pynput.keyboard import Controller, Key
 from PySide6.QtCore import Qt, QTimer, QObject, QEvent
-from PySide6.QtGui import QIcon, QImage, QPixmap, QPainter, QPainterPath
+from PySide6.QtGui import QIcon, QImage, QPixmap, QPainter, QPainterPath, QColor
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import *
 
