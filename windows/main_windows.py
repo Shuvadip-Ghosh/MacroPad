@@ -76,7 +76,10 @@ def set_startup(enabled):
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
         if enabled:
-            command = f'"{pythonw}" "{Path(__file__).resolve()}"'
+            if getattr(sys, "frozen", False):   # running as a built exe
+                command = f'"{sys.executable}"'
+            else:                               # running as a script
+                command = f'"{pythonw}" "{Path(__file__).resolve()}"'
             winreg.SetValueEx(key, "MacroPad", 0, winreg.REG_SZ, command)
         elif startup_enabled():
             winreg.DeleteValue(key, "MacroPad")
@@ -349,7 +352,7 @@ class MacroPad(QObject):
         except (serial.SerialException, OSError):
             self.disconnect_port()
             if self.settings["notifications"]:
-                self.tray.showMessage("MacroPad", "The Nano was disconnected")
+                self.tray.showMessage("MacroPad", "The Nano was disconnected", self.tray.icon(), 5000)
             return
         *lines, self.buffer = self.buffer.split(b"\n")
         for line in lines:
